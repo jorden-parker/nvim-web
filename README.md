@@ -1,7 +1,7 @@
 # nvim-web
 
 A Neovim config for front-end work, built on [LazyVim](https://www.lazyvim.org).
-It sets up TypeScript, HTML, CSS, JSON, YAML and Markdown tooling, uses
+It sets up TypeScript, Vue, Svelte, Astro, HTML, CSS, JSON, YAML and Markdown tooling, uses
 [Oxc](https://oxc.rs) (`oxlint` and `oxfmt`) for linting and formatting, and
 adds pull request review and [Claude Code](https://claude.com/claude-code)
 inside the editor.
@@ -86,12 +86,14 @@ On macOS: `brew install neovim node tree-sitter-cli ripgrep fd gh lazygit`.
 | Area | Tools |
 | --- | --- |
 | TypeScript and JavaScript | `vtsls` language server, `oxlint`, `oxfmt` |
+| Vue, Svelte and Astro | `vue_ls`, `svelte` and `astro` language servers, with Prettier formatting |
 | HTML and CSS | `html` and `cssls` language servers, Emmet, Tailwind CSS, inline colour previews |
 | JSON and YAML | `jsonls` and `yamlls` with SchemaStore schemas |
 | Markdown | `marksman`, `markdownlint-cli2`, in-buffer rendering, browser preview |
 | Other linters and formatters | ESLint, Prettier and Biome, used only in projects configured for them |
-| Syntax parsers | TypeScript, TSX, JavaScript, JSDoc, HTML, CSS, SCSS, JSON, JSON5, YAML, TOML, Markdown, GraphQL and more |
+| Syntax parsers | TypeScript, TSX, JavaScript, JSDoc, HTML, CSS, SCSS, JSON, JSON5, YAML, TOML, Markdown, GraphQL, Vue, Svelte, Astro and more |
 | Git and GitHub | gitsigns with diff colours in the file, lazygit, Octo, Diffview |
+| Testing | neotest with the Vitest and Jest adapters |
 | Debugging | nvim-dap with `js-debug-adapter` for JavaScript and TypeScript |
 | AI | Claude Code |
 

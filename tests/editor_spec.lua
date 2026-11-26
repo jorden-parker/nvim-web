@@ -20,6 +20,9 @@ local expected_mason_packages = {
   "biome",
   "eslint-lsp",
   "html-lsp",
+  "vue-language-server",
+  "svelte-language-server",
+  "astro-language-server",
   "css-lsp",
   "emmet-language-server",
   "json-lsp",
@@ -45,6 +48,9 @@ local expected_treesitter_parsers = {
   "markdown_inline",
   "graphql",
   "http",
+  "vue",
+  "svelte",
+  "astro",
 }
 
 local expected_plugins = {
@@ -66,6 +72,7 @@ local expected_plugins = {
   "dial.nvim",
   "neotest",
   "neotest-vitest",
+  "neotest-jest",
   "harpoon",
   "kulala.nvim",
   "ts-error-translator.nvim",
