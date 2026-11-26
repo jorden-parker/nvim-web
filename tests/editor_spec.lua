@@ -73,6 +73,7 @@ local expected_plugins = {
   "neotest",
   "neotest-vitest",
   "neotest-jest",
+  "neotest-playwright",
   "harpoon",
   "kulala.nvim",
   "ts-error-translator.nvim",
@@ -812,6 +813,52 @@ checks.check("the test runner uses vitest", function()
       return adapters ~= nil and adapters["neotest-vitest"] ~= nil
     ]]),
     true
+  )
+end)
+
+checks.check("the test runners are picked from package.json", function()
+  checks.expect_equal(
+    editor.evaluate([[
+      local adapters = LazyVim.opts("neotest").adapters
+      local jest_is_test_file = adapters["neotest-jest"].isTestFile
+      local playwright_options = adapters["neotest-playwright"].options
+      require("lazy").load({ plugins = { "neotest-jest", "neotest-playwright", "nvim-nio", "plenary.nvim" } })
+      vim.opt.runtimepath:append(vim.fs.joinpath(vim.fn.stdpath("data"), "lazy", "neotest"))
+      local function write_test_file(dependency_name)
+        local project_directory = vim.fn.tempname()
+        vim.fn.mkdir(project_directory .. "/src", "p")
+        vim.fn.writefile({ '{ "devDependencies": { "' .. dependency_name .. '": "1" } }' }, project_directory .. "/package.json")
+        local test_file = project_directory .. "/src/example.test.ts"
+        vim.fn.writefile({ "" }, test_file)
+        return test_file
+      end
+      local function run_asynchronously(callback)
+        local result
+        require("nio").run(function()
+          result = callback()
+        end)
+        vim.wait(5000, function()
+          return result ~= nil
+        end)
+        return result
+      end
+      local vitest_file = write_test_file("vitest")
+      local jest_file = write_test_file("jest")
+      local playwright_file = write_test_file("@playwright/test")
+      return {
+        playwright_options.persist_project_selection,
+        playwright_options.enable_dynamic_test_discovery,
+        run_asynchronously(function()
+          return { jest_is_test_file(vitest_file), jest_is_test_file(jest_file), jest_is_test_file(playwright_file) }
+        end),
+        {
+          playwright_options.is_test_file(vitest_file),
+          playwright_options.is_test_file(jest_file),
+          playwright_options.is_test_file(playwright_file),
+        },
+      }
+    ]]),
+    { true, true, { false, true, false }, { false, false, true } }
   )
 end)
 

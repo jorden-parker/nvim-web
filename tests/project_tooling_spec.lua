@@ -99,4 +99,30 @@ checks.check("there is no oxlint root in a project that does not use oxlint", fu
   checks.expect_equal(project_tooling.find_oxlint_root(project_directory .. "/src/example.ts"), nil)
 end)
 
+checks.check("a package depends on the runner listed in its package.json", function()
+  local vitest_directory = create_project({
+    ["package.json"] = '{ "devDependencies": { "vitest": "^3.0.0" } }',
+    ["src/example.test.ts"] = "",
+  })
+  local jest_directory = create_project({
+    ["package.json"] = '{ "dependencies": { "jest": "^30.0.0" } }',
+    ["src/example.test.ts"] = "",
+  })
+  local playwright_directory = create_project({
+    ["package.json"] = '{ "devDependencies": { "@playwright/test": "^1.50.0" } }',
+    ["e2e/example.spec.ts"] = "",
+  })
+  checks.expect_equal(project_tooling.depends_on(vitest_directory .. "/src/example.test.ts", "vitest"), true)
+  checks.expect_equal(project_tooling.depends_on(vitest_directory .. "/src/example.test.ts", "jest"), false)
+  checks.expect_equal(project_tooling.depends_on(jest_directory .. "/src/example.test.ts", "jest"), true)
+  checks.expect_equal(project_tooling.depends_on(jest_directory .. "/src/example.test.ts", "vitest"), false)
+  checks.expect_equal(project_tooling.depends_on(playwright_directory .. "/e2e/example.spec.ts", "@playwright/test"), true)
+  checks.expect_equal(project_tooling.depends_on(playwright_directory .. "/e2e/example.spec.ts", "jest"), false)
+end)
+
+checks.check("a file outside any package does not depend on a runner", function()
+  local project_directory = create_project({ ["src/example.test.ts"] = "" })
+  checks.expect_equal(project_tooling.depends_on(project_directory .. "/src/example.test.ts", "jest"), false)
+end)
+
 checks.finish()

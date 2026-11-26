@@ -130,4 +130,19 @@ function project_tooling.find_oxlint_root(file_path)
     or find_nearest_directory_configured_with(file_directory, {}, oxlint_package_names)
 end
 
+function project_tooling.depends_on(file_path, package_name)
+  for directory in walk_directories_upward(vim.fs.dirname(file_path)) do
+    local manifest_text = read_package_manifest(directory)
+    if manifest_text then
+      local is_decoded, manifest = pcall(vim.json.decode, manifest_text)
+      if not is_decoded or type(manifest) ~= "table" then
+        return false
+      end
+      return (manifest.dependencies or {})[package_name] ~= nil
+        or (manifest.devDependencies or {})[package_name] ~= nil
+    end
+  end
+  return false
+end
+
 return project_tooling

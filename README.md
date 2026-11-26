@@ -93,7 +93,7 @@ On macOS: `brew install neovim node tree-sitter-cli ripgrep fd gh lazygit`.
 | Other linters and formatters | ESLint, Prettier and Biome, used only in projects configured for them |
 | Syntax parsers | TypeScript, TSX, JavaScript, JSDoc, HTML, CSS, SCSS, JSON, JSON5, YAML, TOML, Markdown, GraphQL, Vue, Svelte, Astro and more |
 | Git and GitHub | gitsigns with diff colours in the file, lazygit, Octo, Diffview |
-| Testing | neotest with the Vitest and Jest adapters |
+| Testing | neotest with the Vitest, Jest and Playwright adapters, each picked from the runner listed in `package.json` |
 | Debugging | nvim-dap with `js-debug-adapter` for JavaScript and TypeScript |
 | AI | Claude Code |
 
