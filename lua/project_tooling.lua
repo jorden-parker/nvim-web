@@ -130,7 +130,12 @@ function project_tooling.find_oxlint_root(file_path)
     or find_nearest_directory_configured_with(file_directory, {}, oxlint_package_names)
 end
 
-function project_tooling.depends_on(file_path, package_name)
+local dependency_fields = { "dependencies", "devDependencies", "peerDependencies", "optionalDependencies" }
+
+function project_tooling.depends_on(file_path, package_names)
+  if type(package_names) == "string" then
+    package_names = { package_names }
+  end
   for directory in walk_directories_upward(vim.fs.dirname(file_path)) do
     local manifest_text = read_package_manifest(directory)
     local is_workspace_root = false
@@ -139,13 +144,16 @@ function project_tooling.depends_on(file_path, package_name)
       if not is_decoded or type(manifest) ~= "table" then
         return false
       end
-      if
-        (manifest.dependencies or {})[package_name] ~= nil
-        or (manifest.devDependencies or {})[package_name] ~= nil
-      then
-        return true
+      for _, field in ipairs(dependency_fields) do
+        if type(manifest[field]) == "table" then
+          for _, package_name in ipairs(package_names) do
+            if manifest[field][package_name] ~= nil then
+              return true
+            end
+          end
+        end
       end
-      is_workspace_root = manifest.workspaces ~= nil or has_any_file(directory, { "pnpm-workspace.yaml" })
+      is_workspace_root = type(manifest.workspaces) == "table" or has_any_file(directory, { "pnpm-workspace.yaml" })
     end
     if is_workspace_root or vim.uv.fs_stat(vim.fs.joinpath(directory, ".git")) ~= nil then
       return false

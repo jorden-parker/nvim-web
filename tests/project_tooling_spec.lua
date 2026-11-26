@@ -120,6 +120,33 @@ checks.check("a package depends on the runner listed in its package.json", funct
   checks.expect_equal(project_tooling.depends_on(playwright_directory .. "/e2e/example.spec.ts", "jest"), false)
 end)
 
+checks.check("depends_on accepts peer dependencies, alternative names and tolerates null fields", function()
+  local peer_directory = create_project({
+    ["package.json"] = '{ "peerDependencies": { "jest": "^30.0.0" } }',
+    ["src/example.test.ts"] = "",
+  })
+  local optional_directory = create_project({
+    ["package.json"] = '{ "optionalDependencies": { "jest": "^30.0.0" } }',
+    ["src/example.test.ts"] = "",
+  })
+  local null_directory = create_project({
+    ["package.json"] = '{ "dependencies": null, "devDependencies": null, "workspaces": null }',
+    ["src/example.test.ts"] = "",
+  })
+  local playwright_directory = create_project({
+    ["package.json"] = '{ "devDependencies": { "playwright": "^1.50.0" } }',
+    ["e2e/example.spec.ts"] = "",
+  })
+  checks.expect_equal(project_tooling.depends_on(peer_directory .. "/src/example.test.ts", "jest"), true)
+  checks.expect_equal(project_tooling.depends_on(optional_directory .. "/src/example.test.ts", "jest"), true)
+  checks.expect_equal(project_tooling.depends_on(null_directory .. "/src/example.test.ts", "jest"), false)
+  checks.expect_equal(
+    project_tooling.depends_on(playwright_directory .. "/e2e/example.spec.ts", { "@playwright/test", "playwright" }),
+    true
+  )
+  checks.expect_equal(project_tooling.depends_on(playwright_directory .. "/e2e/example.spec.ts", "@playwright/test"), false)
+end)
+
 checks.check("a file outside any package does not depend on a runner", function()
   local project_directory = create_project({ ["src/example.test.ts"] = "" })
   checks.expect_equal(project_tooling.depends_on(project_directory .. "/src/example.test.ts", "jest"), false)

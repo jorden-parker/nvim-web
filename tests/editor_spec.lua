@@ -870,6 +870,19 @@ checks.check("<leader>cu removes unused imports in a TypeScript buffer", functio
     [[return vim.fn.maparg(vim.g.mapleader .. "cu", "n") ~= "" and vim.fn.maparg(vim.g.mapleader .. "co", "n") ~= ""]],
     language_server_timeout_milliseconds
   )
+  checks.expect_equal(
+    editor.evaluate([[
+      local requested_kinds
+      local original_code_action = vim.lsp.buf.code_action
+      vim.lsp.buf.code_action = function(options)
+        requested_kinds = options.context.only
+      end
+      vim.fn.maparg(vim.g.mapleader .. "cu", "n", false, true).callback()
+      vim.lsp.buf.code_action = original_code_action
+      return requested_kinds
+    ]]),
+    { "source.removeUnusedImports.ts" }
+  )
 end)
 
 checks.check("tailwind class helper functions are recognised alongside the extra's settings", function()
@@ -941,7 +954,8 @@ checks.check("the Chrome debug adapter and dev server configuration exist for fr
           has_launch = has_launch or configuration.name == "Launch file"
           has_attach = has_attach or configuration.name == "Attach"
         end
-        if not (has_chrome and has_launch and has_attach) then
+        local is_web_framework = filetype == "vue" or filetype == "svelte" or filetype == "astro"
+        if not (has_chrome and has_attach and has_launch ~= is_web_framework) then
           table.insert(missing, filetype)
         end
       end

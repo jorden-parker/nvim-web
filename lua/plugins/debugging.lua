@@ -25,7 +25,12 @@ return {
 
       for _, filetype in ipairs({ "vue", "svelte", "astro" }) do
         if not dap.configurations[filetype] then
-          dap.configurations[filetype] = vim.deepcopy(dap.configurations.typescript or {})
+          dap.configurations[filetype] = {}
+          for _, configuration in ipairs(dap.configurations.typescript or {}) do
+            if configuration.request == "attach" then
+              table.insert(dap.configurations[filetype], vim.deepcopy(configuration))
+            end
+          end
         end
       end
 

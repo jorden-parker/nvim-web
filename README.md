@@ -309,8 +309,12 @@ Open a file in a Vite or Next project, start the dev server, press `<leader>dc`
 and pick **Launch Chrome against dev server**. Type the dev server address
 (it defaults to `http://localhost:5173`; Next uses `http://localhost:3000`).
 Breakpoints work in TypeScript, JavaScript, Vue, Svelte and Astro files.
+Chrome or Chromium must be installed.
 
 ### Debug a file
+
+This applies to JavaScript and TypeScript files. Vue, Svelte and Astro files
+offer **Attach** and **Launch Chrome against dev server** only.
 
 1. Open the file and press `<leader>db` on the line to stop at.
 2. Press `<leader>dc` and pick **Launch file**.

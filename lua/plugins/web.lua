@@ -21,7 +21,7 @@ return {
           keys = {
             {
               "<leader>cu",
-              LazyVim.lsp.action["source.removeUnused.ts"],
+              LazyVim.lsp.action["source.removeUnusedImports.ts"],
               desc = "Remove Unused Imports",
             },
           },

@@ -11,8 +11,8 @@ return {
         ["neotest-vitest"] = {},
         ["neotest-jest"] = {
           isTestFile = function(file_path)
-            return require("project_tooling").depends_on(file_path, "jest")
-              and require("neotest-jest.jest-util").defaultIsTestFile(file_path)
+            return require("neotest-jest.jest-util").defaultIsTestFile(file_path)
+              and require("project_tooling").depends_on(file_path, { "jest" })
           end,
         },
         ["neotest-playwright"] = {
@@ -21,7 +21,7 @@ return {
             enable_dynamic_test_discovery = true,
             is_test_file = function(file_path)
               return require("neotest-playwright.discover").isTestFile(file_path)
-                and require("project_tooling").depends_on(file_path, "@playwright/test")
+                and require("project_tooling").depends_on(file_path, { "@playwright/test", "playwright" })
             end,
           },
         },
