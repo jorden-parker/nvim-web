@@ -125,4 +125,44 @@ checks.check("a file outside any package does not depend on a runner", function(
   checks.expect_equal(project_tooling.depends_on(project_directory .. "/src/example.test.ts", "jest"), false)
 end)
 
+checks.check("a package inside a monorepo depends on the runner declared at the workspace root", function()
+  local monorepo_directory = create_project({
+    ["package.json"] = '{ "workspaces": ["packages/*"], "devDependencies": { "jest": "^30.0.0" } }',
+    ["packages/app/package.json"] = '{ "name": "app" }',
+    ["packages/app/src/example.test.ts"] = "",
+  })
+  local pnpm_directory = create_project({
+    ["package.json"] = '{ "devDependencies": { "jest": "^30.0.0" } }',
+    ["pnpm-workspace.yaml"] = "packages:\n  - 'packages/*'",
+    ["packages/app/package.json"] = '{ "name": "app" }',
+    ["packages/app/src/example.test.ts"] = "",
+  })
+  local plain_directory = create_project({
+    ["package.json"] = '{ "name": "plain" }',
+    ["src/example.test.ts"] = "",
+  })
+  checks.expect_equal(project_tooling.depends_on(monorepo_directory .. "/packages/app/src/example.test.ts", "jest"), true)
+  checks.expect_equal(project_tooling.depends_on(pnpm_directory .. "/packages/app/src/example.test.ts", "jest"), true)
+  checks.expect_equal(project_tooling.depends_on(plain_directory .. "/src/example.test.ts", "jest"), false)
+end)
+
+checks.check("the search for a runner stops at the monorepo root", function()
+  local outer_directory = create_project({
+    ["package.json"] = '{ "devDependencies": { "jest": "^30.0.0" } }',
+    ["workspace/package.json"] = '{ "workspaces": ["packages/*"] }',
+    ["workspace/packages/app/package.json"] = '{ "name": "app" }',
+    ["workspace/packages/app/example.test.ts"] = "",
+  })
+  checks.expect_equal(project_tooling.depends_on(outer_directory .. "/workspace/packages/app/example.test.ts", "jest"), false)
+end)
+
+checks.check("the search for a runner stops at a repository root", function()
+  local outer_directory = create_project({
+    ["package.json"] = '{ "devDependencies": { "jest": "^30.0.0" } }',
+    ["repository/.git/HEAD"] = "",
+    ["repository/src/example.test.ts"] = "",
+  })
+  checks.expect_equal(project_tooling.depends_on(outer_directory .. "/repository/src/example.test.ts", "jest"), false)
+end)
+
 checks.finish()

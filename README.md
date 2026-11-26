@@ -93,7 +93,7 @@ On macOS: `brew install neovim node tree-sitter-cli ripgrep fd gh lazygit`.
 | Other linters and formatters | ESLint, Prettier and Biome, used only in projects configured for them |
 | Syntax parsers | TypeScript, TSX, JavaScript, JSDoc, HTML, CSS, SCSS, JSON, JSON5, YAML, TOML, Markdown, GraphQL, Vue, Svelte, Astro and more |
 | Git and GitHub | gitsigns with diff colours in the file, lazygit, Octo, Diffview |
-| Testing | neotest with the Vitest, Jest and Playwright adapters, each picked from the runner listed in `package.json` |
+| Testing | neotest with the Vitest, Jest and Playwright adapters, each picked from the runner listed in `package.json`, found in the workspace root of a monorepo too |
 | Debugging | nvim-dap with `js-debug-adapter` for JavaScript and TypeScript |
 | AI | Claude Code |
 
@@ -302,6 +302,13 @@ on the first launch. It needs Node.js.
 | `<leader>dt` | Stop the session |
 | `<leader>du` | Show or hide the debugger windows |
 | `<leader>de` | Evaluate the expression under the cursor |
+
+### Debug in Chrome
+
+Open a file in a Vite or Next project, start the dev server, press `<leader>dc`
+and pick **Launch Chrome against dev server**. Type the dev server address
+(it defaults to `http://localhost:5173`; Next uses `http://localhost:3000`).
+Breakpoints work in TypeScript, JavaScript, Vue, Svelte and Astro files.
 
 ### Debug a file
 

@@ -133,13 +133,22 @@ end
 function project_tooling.depends_on(file_path, package_name)
   for directory in walk_directories_upward(vim.fs.dirname(file_path)) do
     local manifest_text = read_package_manifest(directory)
+    local is_workspace_root = false
     if manifest_text then
       local is_decoded, manifest = pcall(vim.json.decode, manifest_text)
       if not is_decoded or type(manifest) ~= "table" then
         return false
       end
-      return (manifest.dependencies or {})[package_name] ~= nil
+      if
+        (manifest.dependencies or {})[package_name] ~= nil
         or (manifest.devDependencies or {})[package_name] ~= nil
+      then
+        return true
+      end
+      is_workspace_root = manifest.workspaces ~= nil or has_any_file(directory, { "pnpm-workspace.yaml" })
+    end
+    if is_workspace_root or vim.uv.fs_stat(vim.fs.joinpath(directory, ".git")) ~= nil then
+      return false
     end
   end
   return false

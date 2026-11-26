@@ -924,6 +924,33 @@ checks.check("inactive windows are dimmed", function()
   checks.expect_equal(editor.evaluate([[return require("catppuccin").options.dim_inactive.enabled]]), true)
 end)
 
+checks.check("the Chrome debug adapter and dev server configuration exist for frontend filetypes", function()
+  checks.expect_equal(
+    editor.evaluate([[
+      local dap = require("dap")
+      local missing = {}
+      if not dap.adapters["pwa-chrome"] then
+        table.insert(missing, "adapter")
+      end
+      for _, filetype in ipairs({ "typescript", "javascript", "typescriptreact", "javascriptreact", "vue", "svelte", "astro" }) do
+        local has_chrome = false
+        local has_launch = false
+        local has_attach = false
+        for _, configuration in ipairs(dap.configurations[filetype] or {}) do
+          has_chrome = has_chrome or configuration.name == "Launch Chrome against dev server"
+          has_launch = has_launch or configuration.name == "Launch file"
+          has_attach = has_attach or configuration.name == "Attach"
+        end
+        if not (has_chrome and has_launch and has_attach) then
+          table.insert(missing, filetype)
+        end
+      end
+      return missing
+    ]]),
+    {}
+  )
+end)
+
 checks.check("no errors or warnings were shown during the session", function()
   checks.expect_equal(editor.evaluate(visible_problems_source), {})
 end)
