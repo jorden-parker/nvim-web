@@ -151,6 +151,23 @@ diffs, which is useful for reading a branch you have checked out.
 
 `<leader>` is `<Space>`. `<localleader>` is `\`.
 
+### GitHub token scopes
+
+Octo uses the GitHub CLI's login. The scopes that `gh auth login` grants by
+default (`repo` and `read:org`) are enough. Check yours with `gh auth status`.
+
+GitHub Projects fields are turned off, because they need the extra
+`read:project` scope. With them on and the scope missing, Octo reports
+`Cannot request Projects v2: Missing scope 'read:project' or 'project'`. To
+turn them on, add the scope:
+
+```sh
+gh auth refresh -h github.com -s read:project
+```
+
+Then set `default_to_projects_v2 = true` for `pwntester/octo.nvim` in
+`lua/plugins/pull-request-review.lua`.
+
 ### Find and open
 
 | Key | Action |
@@ -377,6 +394,34 @@ searches all keys.
 | `<leader>-`, `<leader>\|` | Split below, split right |
 | `<C-/>` | Toggle terminal |
 | `<C-s>` | Save |
+
+### Yank history, tests and editing
+
+| Key | Action |
+| --- | --- |
+| `<leader>sy` | Yank history (`<leader>p` is kept for pull requests) |
+| `<leader>tt` | Run the tests in the file |
+| `<leader>tr` | Run the nearest test |
+| `<leader>ut` | Toggle sticky context |
+| `<leader>cr` | Rename with live preview |
+| `<C-a>` / `<C-x>` | Smart increment / decrement (`true`/`false`, dates) |
+
+### Web tools and file marks
+
+| Key | Action |
+| --- | --- |
+| `<leader>H` | Mark the current file (Harpoon) |
+| `<leader>h` | Show the marked files |
+| `<leader>1` to `<leader>5` | Jump to the first to fifth marked file |
+| `<leader>cT` | Type-check the whole project and list the errors |
+| `<leader>jv` | Show or hide the latest versions in `package.json` |
+| `<leader>ju` | Update the dependency under the cursor |
+| `<leader>jd` | Delete the dependency under the cursor |
+| `<leader>ji` | Install a new dependency |
+| `<leader>jc` | Change the version of the dependency under the cursor |
+| `<leader>Rs` | Send the request in a `.http` file (`<leader>R` has the other REST keys) |
+
+TypeScript errors are rewritten in plain English in diagnostics.
 
 The full LazyVim list is at <https://www.lazyvim.org/keymaps>.
 

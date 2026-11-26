@@ -7,7 +7,7 @@ test_environment="${NVIM_WEB_TEST_ENVIRONMENT:-$repository_root/.test-environmen
 mkdir -p "$test_environment/config" "$test_environment/data" "$test_environment/state" "$test_environment/cache"
 ln -sfn "$repository_root" "$test_environment/config/nvim"
 
-export GH_CONFIG_DIR="${GH_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/gh}"
+export PATH="$repository_root/tests/support/bin:$PATH"
 export XDG_CONFIG_HOME="$test_environment/config"
 export XDG_DATA_HOME="$test_environment/data"
 export XDG_STATE_HOME="$test_environment/state"

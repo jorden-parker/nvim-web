@@ -44,6 +44,9 @@ return {
 
   {
     "pwntester/octo.nvim",
+    opts = {
+      default_to_projects_v2 = false,
+    },
     keys = {
       { "<leader>pl", "<cmd>Octo pr list<cr>", desc = "List Open Pull Requests" },
       { "<leader>ps", "<cmd>Octo pr search<cr>", desc = "Search Pull Requests" },

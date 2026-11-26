@@ -44,6 +44,7 @@ local expected_treesitter_parsers = {
   "markdown",
   "markdown_inline",
   "graphql",
+  "http",
 }
 
 local expected_plugins = {
@@ -53,11 +54,23 @@ local expected_plugins = {
   "mason.nvim",
   "nvim-treesitter",
   "octo.nvim",
+  "nvim-treesitter-context",
+  "inc-rename.nvim",
   "diffview.nvim",
   "gitsigns.nvim",
   "claudecode.nvim",
   "nvim-dap",
   "nvim-dap-ui",
+  "smear-cursor.nvim",
+  "yanky.nvim",
+  "dial.nvim",
+  "neotest",
+  "neotest-vitest",
+  "harpoon",
+  "kulala.nvim",
+  "ts-error-translator.nvim",
+  "tsc.nvim",
+  "package-info.nvim",
 }
 
 local pull_request_review_keys = {
@@ -103,6 +116,14 @@ local everyday_normal_mode_keys = {
 }
 
 local everyday_insert_mode_keys = { "jj", "jk" }
+
+local web_project_keys = {
+  "<leader>cT",
+  "<leader>jv",
+  "<leader>ju",
+  "<leader>h",
+  "<leader>H",
+}
 
 local debugging_keys = {
   "<leader>db",
@@ -374,6 +395,12 @@ checks.check("the pull request review keys are mapped", function()
   end
 end)
 
+checks.check("web project keys are mapped", function()
+  for _, key in ipairs(web_project_keys) do
+    checks.expect_equal({ key, editor.evaluate(has_key_mapping_source, "n", key) }, { key, true })
+  end
+end)
+
 checks.check("the Claude Code keys are mapped", function()
   for _, key in ipairs(claude_code_normal_mode_keys) do
     checks.expect_equal({ key, editor.evaluate(has_key_mapping_source, "n", key) }, { key, true })
@@ -454,6 +481,16 @@ checks.check("the Claude Code plugin loads without errors", function()
     editor.evaluate([[return vim.fn.exists(":ClaudeCode") == 2 and vim.fn.exists(":ClaudeCodeDiffAccept") == 2]]),
     true
   )
+  checks.expect_equal(editor.evaluate(visible_problems_source), {})
+end)
+
+checks.check("Octo accepts a token that has only the default gh login scopes", function()
+  editor.wait_until(
+    "Octo reads the token scopes",
+    [[return require("octo.gh").has_scope({ "repo" })]],
+    edit_timeout_milliseconds
+  )
+  checks.expect_equal(editor.evaluate([[return require("octo.gh").has_scope({ "read:project", "project" })]]), false)
   checks.expect_equal(editor.evaluate(visible_problems_source), {})
 end)
 
@@ -731,6 +768,52 @@ checks.check("a debug session stops on a breakpoint", function()
   editor.wait_until("the session ends", has_no_debug_session_source, edit_timeout_milliseconds)
   editor.type_keys("<Space>dx")
   editor.wait_until("the breakpoints are cleared", build_breakpoint_lines_check_source({}), edit_timeout_milliseconds)
+end)
+
+checks.check("long lines wrap at word boundaries with an indented continuation", function()
+  checks.expect_equal(
+    editor.evaluate([[return { vim.o.wrap, vim.o.linebreak, vim.o.breakindent, vim.o.showbreak }]]),
+    { true, true, true, "↪ " }
+  )
+end)
+
+checks.check("the file explorer shows hidden and git-ignored files", function()
+  checks.expect_equal(
+    editor.evaluate([[
+      local explorer = Snacks.config.picker.sources.explorer
+      return { explorer.hidden, explorer.ignored }
+    ]]),
+    { true, true }
+  )
+end)
+
+checks.check("the colorscheme is catppuccin", function()
+  checks.expect_equal(editor.evaluate([[return vim.g.colors_name:sub(1, 10)]]), "catppuccin")
+end)
+
+checks.check("yank history, test runner and smart increment keys are mapped", function()
+  for _, key in ipairs({ "<leader>sy", "<leader>tt", "<leader>tr", "<C-a>" }) do
+    checks.expect_equal({ key, editor.evaluate(has_key_mapping_source, "n", key) }, { key, true })
+  end
+  checks.expect_equal(editor.evaluate([[return vim.fn.maparg(vim.keycode("<leader>p"), "n")]]), "")
+end)
+
+checks.check("the test runner uses vitest", function()
+  checks.expect_equal(
+    editor.evaluate([[
+      local adapters = LazyVim.opts("neotest").adapters
+      return adapters ~= nil and adapters["neotest-vitest"] ~= nil
+    ]]),
+    true
+  )
+end)
+
+checks.check("the cursor keeps context and spelling is British English", function()
+  checks.expect_equal(editor.evaluate([[return { vim.o.scrolloff, vim.o.spelllang }]]), { 8, "en_gb" })
+end)
+
+checks.check("inactive windows are dimmed", function()
+  checks.expect_equal(editor.evaluate([[return require("catppuccin").options.dim_inactive.enabled]]), true)
 end)
 
 checks.check("no errors or warnings were shown during the session", function()

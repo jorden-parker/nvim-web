@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+if [ "${1:-}" = "auth" ] && [ "${2:-}" = "status" ]; then
+  cat <<'STATUS'
+github.com
+  ✓ Logged in to github.com account stub-user (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: (hidden)
+  - Token scopes: 'gist', 'read:org', 'repo'
+STATUS
+  exit 0
+fi
+
+printf 'gh stub: unsupported command: %s\n' "$*" >&2
+exit 1
