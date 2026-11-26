@@ -10,6 +10,7 @@ return {
     opts = {
       spec = {
         { "<leader>j", group = "package.json", icon = { icon = " ", color = "green" } },
+        { "<leader>o", group = "open", icon = { icon = " ", color = "azure" } },
       },
     },
   },
@@ -40,6 +41,15 @@ return {
       { "<leader>jd", run_package_info("delete"), desc = "Delete Dependency" },
       { "<leader>ji", run_package_info("install"), desc = "Install New Dependency" },
       { "<leader>jc", run_package_info("change_version"), desc = "Change Dependency Version" },
+    },
+  },
+
+  {
+    "brianhuster/live-preview.nvim",
+    cmd = "LivePreview",
+    keys = {
+      { "<leader>ol", "<cmd>LivePreview start<cr>", desc = "Live Preview Start" },
+      { "<leader>oL", "<cmd>LivePreview close<cr>", desc = "Live Preview Stop" },
     },
   },
 }

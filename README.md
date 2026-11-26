@@ -87,7 +87,7 @@ On macOS: `brew install neovim node tree-sitter-cli ripgrep fd gh lazygit`.
 | --- | --- |
 | TypeScript and JavaScript | `vtsls` language server, `oxlint`, `oxfmt` |
 | Vue, Svelte and Astro | `vue_ls`, `svelte` and `astro` language servers, with Prettier formatting |
-| HTML and CSS | `html` and `cssls` language servers, Emmet, Tailwind CSS, inline colour previews |
+| HTML and CSS | `html` and `cssls` language servers, Emmet, Tailwind CSS (class helpers such as `cva`, `clsx` and `cn` are recognised), inline colour previews, live browser preview of HTML |
 | JSON and YAML | `jsonls` and `yamlls` with SchemaStore schemas |
 | Markdown | `marksman`, `markdownlint-cli2`, in-buffer rendering, browser preview |
 | Other linters and formatters | ESLint, Prettier and Biome, used only in projects configured for them |
@@ -415,6 +415,9 @@ searches all keys.
 | `<leader>H` | Mark the current file (Harpoon) |
 | `<leader>h` | Show the marked files |
 | `<leader>1` to `<leader>5` | Jump to the first to fifth marked file |
+| `<leader>cu` | Remove unused imports (`<leader>co` organises them) |
+| `<leader>ol` | Start the live preview of the HTML file in the browser |
+| `<leader>oL` | Stop the live preview |
 | `<leader>cT` | Type-check the whole project and list the errors |
 | `<leader>jv` | Show or hide the latest versions in `package.json` |
 | `<leader>ju` | Update the dependency under the cursor |

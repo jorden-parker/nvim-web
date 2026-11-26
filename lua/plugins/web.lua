@@ -17,6 +17,22 @@ return {
           },
         },
         emmet_language_server = {},
+        vtsls = {
+          keys = {
+            {
+              "<leader>cu",
+              LazyVim.lsp.action["source.removeUnused.ts"],
+              desc = "Remove Unused Imports",
+            },
+          },
+        },
+        tailwindcss = {
+          settings = {
+            tailwindCSS = {
+              classFunctions = { "cva", "cx", "clsx", "cn", "tw", "twMerge" },
+            },
+          },
+        },
       },
     },
   },

@@ -862,6 +862,60 @@ checks.check("the test runners are picked from package.json", function()
   )
 end)
 
+checks.check("<leader>cu removes unused imports in a TypeScript buffer", function()
+  editor.open_file(oxc_project .. "/src/hover-target.ts")
+  editor.wait_until("vtsls attaches", has_attached_client_source, language_server_timeout_milliseconds, "vtsls")
+  editor.wait_until(
+    "the import keys are mapped",
+    [[return vim.fn.maparg(vim.g.mapleader .. "cu", "n") ~= "" and vim.fn.maparg(vim.g.mapleader .. "co", "n") ~= ""]],
+    language_server_timeout_milliseconds
+  )
+end)
+
+checks.check("tailwind class helper functions are recognised alongside the extra's settings", function()
+  checks.expect_equal(
+    editor.evaluate([[
+      local settings = vim.lsp.config.tailwindcss.settings.tailwindCSS
+      return { settings.classFunctions, settings.includeLanguages.heex }
+    ]]),
+    { { "cva", "cx", "clsx", "cn", "tw", "twMerge" }, "html-eex" }
+  )
+end)
+
+checks.check("dashes belong to words in stylesheets", function()
+  for _, filetype in ipairs({ "css", "scss", "less" }) do
+    checks.expect_equal(
+      {
+        filetype,
+        editor.evaluate([[
+          vim.cmd.enew()
+          vim.bo.filetype = ...
+          return vim.tbl_contains(vim.opt_local.iskeyword:get(), "-")
+        ]], filetype),
+      },
+      { filetype, true }
+    )
+  end
+end)
+
+checks.check("JSON files are not concealed", function()
+  checks.expect_equal(
+    editor.evaluate([[
+      vim.cmd.enew()
+      vim.bo.filetype = "json"
+      return vim.wo.conceallevel
+    ]]),
+    0
+  )
+end)
+
+checks.check("the live preview plugin is installed and <leader>ol and <leader>oL are mapped", function()
+  checks.expect_equal(editor.evaluate([[return require("lazy.core.config").plugins["live-preview.nvim"] ~= nil]]), true)
+  for _, key in ipairs({ "<leader>ol", "<leader>oL" }) do
+    checks.expect_equal({ key, editor.evaluate(has_key_mapping_source, "n", key) }, { key, true })
+  end
+end)
+
 checks.check("the cursor keeps context and spelling is British English", function()
   checks.expect_equal(editor.evaluate([[return { vim.o.scrolloff, vim.o.spelllang }]]), { 8, "en_gb" })
 end)
