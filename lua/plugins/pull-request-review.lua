@@ -1,4 +1,4 @@
-local fallback_base_branch = "origin/main"
+local base_branch = require("base_branch")
 
 local function open_pull_request_of_current_branch()
   vim.system(
@@ -15,21 +15,12 @@ local function open_pull_request_of_current_branch()
   )
 end
 
-local function resolve_base_branch()
-  local command_result = vim.system({ "git", "rev-parse", "--abbrev-ref", "origin/HEAD" }, { text = true }):wait()
-  local remote_default_branch = vim.trim(command_result.stdout or "")
-  if command_result.code == 0 and remote_default_branch ~= "" then
-    return remote_default_branch
-  end
-  return fallback_base_branch
-end
-
 local function diff_branch_against_base()
-  vim.cmd("DiffviewOpen " .. resolve_base_branch() .. "...HEAD --imply-local")
+  vim.cmd("DiffviewOpen " .. base_branch.resolve() .. "...HEAD --imply-local")
 end
 
 local function show_branch_commits()
-  vim.cmd("DiffviewFileHistory --range=" .. resolve_base_branch() .. "..HEAD")
+  vim.cmd("DiffviewFileHistory --range=" .. base_branch.resolve() .. "..HEAD")
 end
 
 return {

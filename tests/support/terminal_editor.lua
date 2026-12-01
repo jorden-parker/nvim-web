@@ -23,9 +23,9 @@ local function connect_to(socket_path)
   error("could not connect to the editor at " .. socket_path)
 end
 
-function terminal_editor.start(working_directory)
+function terminal_editor.start(working_directory, file_to_open)
   local socket_path = vim.fn.tempname() .. ".sock"
-  local terminal_job = vim.fn.jobstart({ vim.v.progpath, "--listen", socket_path }, {
+  local terminal_job = vim.fn.jobstart({ vim.v.progpath, "--listen", socket_path, file_to_open }, {
     pty = true,
     width = terminal_columns,
     height = terminal_rows,

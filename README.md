@@ -228,11 +228,14 @@ LazyVim's Octo keys work too: `<leader>gp` lists pull requests and
 A file you have changed shows its diff where you edit it, with the colours of
 a diff view. Added lines and changed lines get the diff background, and inside
 a changed line the words that differ stand out. The comparison is against the
-Git index, so the colours go away when you stage or commit the change.
+commit your branch started from on the base branch, so you see everything the
+branch changes, committed or not. `<leader>uB` switches to comparing against
+the Git index, where the colours go away when you stage or commit the change.
 
 | Key | Action |
 | --- | --- |
 | `<leader>uH` | Hide or show the diff colours |
+| `<leader>uB` | Compare against the base branch or the Git index |
 | `<leader>ghp` | Show the old text of the change under the cursor |
 | `<leader>ghr` | Undo the change under the cursor |
 
@@ -466,6 +469,7 @@ lua/plugins/diff-highlights.lua     diff colours in changed files
 lua/project_tooling.lua             picks the formatter and oxlint root per project
 lua/type_hover.lua                  builds the hover text and finds the type's declaration
 lua/diff_highlights.lua             paints added and changed lines
+lua/base_branch.lua                 finds the base branch and where the branch left it
 ```
 
 ## Tests

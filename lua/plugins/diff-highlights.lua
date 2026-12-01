@@ -16,6 +16,11 @@ return {
         get = diff_highlights.is_shown,
         set = diff_highlights.show,
       }):map("<leader>uH")
+      Snacks.toggle({
+        name = "Diff Against Base Branch",
+        get = diff_highlights.is_compared_with_base_branch,
+        set = diff_highlights.compare_with_base_branch,
+      }):map("<leader>uB")
     end,
   },
 }
