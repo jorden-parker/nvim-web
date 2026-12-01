@@ -356,6 +356,24 @@ local function list_formatter_names_for(editor, file_path)
   return editor.evaluate(formatter_names_source)
 end
 
+local function install_tools_without_opening_the_editor()
+  local tool_install = vim
+    .system({ vim.v.progpath, "--headless", "+lua require('mason_tools').install_missing()", "+qa" })
+    :wait(tool_install_timeout_milliseconds)
+  checks.expect_equal(tool_install.code, 0)
+  local missing_packages = {}
+  for _, package_name in ipairs(expected_mason_packages) do
+    if not vim.uv.fs_stat(vim.fn.stdpath("data") .. "/mason/packages/" .. package_name) then
+      table.insert(missing_packages, package_name)
+    end
+  end
+  checks.expect_equal(missing_packages, {})
+end
+
+checks.check(
+  "the installer's tool step installs every Mason tool before the first launch",
+  install_tools_without_opening_the_editor
+)
 checks.check("the first launch installs plugins, Mason tools and Tree-sitter parsers", install_tooling)
 
 local editor = start_editor_in(oxc_project)

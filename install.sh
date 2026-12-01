@@ -10,6 +10,7 @@ plugin_install_log="$state_directory/nvim-web-install.log"
 backup_suffix=".backup-$(date +%Y%m%d-%H%M%S)"
 minimum_neovim_version="0.11.2"
 should_reset_plugin_data=false
+step_time_limit_seconds="${NVIM_WEB_STEP_TIME_LIMIT_SECONDS:-1200}"
 
 print_usage() {
   cat <<USAGE
@@ -66,16 +67,42 @@ back_up() {
   printf 'Backed up %s\n       to %s\n' "$original_path" "$backup_path"
 }
 
+run_within_time_limit() {
+  local command_process watchdog_process exit_status=0
+  "$@" &
+  command_process=$!
+  (sleep "$step_time_limit_seconds" && kill "$command_process") >/dev/null 2>&1 &
+  watchdog_process=$!
+  wait "$command_process" || exit_status=$?
+  kill "$watchdog_process" 2>/dev/null || true
+  wait "$watchdog_process" 2>/dev/null || true
+  return "$exit_status"
+}
+
+restore_pinned_plugins() {
+  run_within_time_limit nvim --headless "+Lazy! restore" +qa || return 1
+  git -C "$config_directory" checkout --quiet -- lazy-lock.json || return 1
+  run_within_time_limit nvim --headless "+Lazy! restore" +qa
+}
+
 install_plugins() {
   if [ -n "${NVIM_WEB_SKIP_PLUGIN_SYNC:-}" ]; then
     return 0
   fi
   mkdir -p "$state_directory"
   printf 'Installing plugins (this can take a minute)...\n'
-  if nvim --headless "+Lazy! restore" +qa >"$plugin_install_log" 2>&1; then
-    printf 'Plugins installed. Language servers and formatters install on the first launch.\n'
+  if restore_pinned_plugins >"$plugin_install_log" 2>&1; then
+    printf 'Plugins installed.\n'
   else
     printf 'Plugin install did not finish cleanly. See %s, then open nvim and run :Lazy.\n' "$plugin_install_log"
+  fi
+  printf 'Installing language servers and formatters (a few minutes the first time)...\n'
+  if run_within_time_limit nvim --headless "+lua require('mason_tools').install_missing()" +qa \
+    >>"$plugin_install_log" 2>&1; then
+    printf 'Language servers and formatters installed.\n'
+  else
+    grep '^Could not install ' "$plugin_install_log" || true
+    printf 'Some tools did not install. See %s, then open nvim and run :Mason to retry.\n' "$plugin_install_log"
   fi
 }
 

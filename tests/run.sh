@@ -28,6 +28,7 @@ run_suite() {
 cd "$repository_root" || exit 1
 
 run_suite "project tooling detection" nvim -l tests/project_tooling_spec.lua
+run_suite "Mason tool installer" nvim -l tests/mason_tools_spec.lua
 run_suite "install script" bash tests/install_spec.sh
 run_suite "diff against the base branch" nvim -l tests/base_branch_diff_spec.lua
 run_suite "editor" nvim -l tests/editor_spec.lua

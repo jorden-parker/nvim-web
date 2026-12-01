@@ -16,9 +16,10 @@ The installer replaces `~/.config/nvim` with this config. Before it does, it
 moves your current config to `~/.config/nvim.backup-<date>-<time>`, for example
 `~/.config/nvim.backup-20261111-130653`. Nothing is deleted.
 
-Then start `nvim`. Plugins are already installed; language servers, formatters
-and syntax parsers install themselves in the background on the first launch.
-Run `:Mason` to watch them.
+Then start `nvim`. Plugins, language servers and formatters are already
+installed. The installer tries each tool up to three times and names any that
+still failed; run `:Mason` to retry those. Syntax parsers install themselves in
+the background on the first launch.
 
 ### Install from a clone
 
@@ -282,8 +283,8 @@ normal hover.
 ## Debugging
 
 Breakpoints and step debugging for JavaScript and TypeScript, using nvim-dap
-with `js-debug-adapter`, the debugger VS Code uses. Mason installs the adapter
-on the first launch. It needs Node.js.
+with `js-debug-adapter`, the debugger VS Code uses. The installer installs
+the adapter with Mason. It needs Node.js.
 
 ### Breakpoints
 

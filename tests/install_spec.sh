@@ -76,6 +76,7 @@ check "a fresh machine gets the config" test -f "$config_directory/init.lua"
 stub_directory="$sandbox_directory/stub-bin"
 state_directory="$sandbox_directory/home/.local/state/nvim"
 installer_output="$sandbox_directory/installer-output.txt"
+lockfile_states="$sandbox_directory/lockfile-states.txt"
 
 write_neovim_stub() {
   mkdir -p "$stub_directory"
@@ -84,6 +85,24 @@ write_neovim_stub() {
 if [ "${1:-}" = "--version" ]; then
   printf 'NVIM v0.12.4\n'
   exit 0
+fi
+if [[ "$*" == *mason_tools* ]]; then
+  printf 'Could not install vue-language-server\n'
+  exit "${NEOVIM_STUB_TOOL_EXIT_CODE:-0}"
+fi
+if [ -n "${NEOVIM_STUB_SHOULD_HANG:-}" ]; then
+  exec sleep 30
+fi
+installed_config="$XDG_CONFIG_HOME/nvim"
+if git -C "$installed_config" diff --quiet -- lazy-lock.json; then
+  printf 'pinned\n' >> "$NEOVIM_STUB_LOCKFILE_STATES"
+else
+  printf 'rewritten\n' >> "$NEOVIM_STUB_LOCKFILE_STATES"
+fi
+if [ ! -e "$XDG_DATA_HOME/first-start-finished" ]; then
+  mkdir -p "$XDG_DATA_HOME"
+  touch "$XDG_DATA_HOME/first-start-finished"
+  printf '{ "rewritten": "on the first start" }\n' > "$installed_config/lazy-lock.json"
 fi
 printf 'noisy plugin manager output\n'
 printf 'tool download interrupted\n' >&2
@@ -100,7 +119,12 @@ run_installer_with_plugin_install() {
     XDG_STATE_HOME="$sandbox_directory/home/.local/state" \
     XDG_CACHE_HOME="$sandbox_directory/home/.cache" \
     NVIM_WEB_REPOSITORY="file://$source_repository" \
+    NEOVIM_STUB_LOCKFILE_STATES="$lockfile_states" \
     bash "$repository_root/install.sh" > "$installer_output" 2>&1
+}
+
+has_restored_plugins_against_the_committed_lockfile() {
+  [ "$(tail -n 2 "$lockfile_states" | tr '\n' ' ')" = "pinned pinned " ]
 }
 
 is_absent_from_output() {
@@ -109,6 +133,10 @@ is_absent_from_output() {
 
 write_neovim_stub
 check "the installer exits successfully when it installs plugins" run_installer_with_plugin_install
+check "plugins are restored again after the first start rewrites the lockfile" \
+  has_restored_plugins_against_the_committed_lockfile
+check "the installed config keeps the committed lockfile" \
+  git -C "$config_directory" diff --quiet -- lazy-lock.json
 check "plugin manager output stays out of the terminal" is_absent_from_output "noisy plugin manager output"
 check "plugin manager errors stay out of the terminal" is_absent_from_output "tool download interrupted"
 check "plugin manager output is kept in a log file" \
@@ -120,6 +148,25 @@ export NEOVIM_STUB_EXIT_CODE=1
 check "the installer still succeeds when the plugin install fails" run_installer_with_plugin_install
 check "a failed plugin install points at the log file" grep -q "nvim-web-install.log" "$installer_output"
 unset NEOVIM_STUB_EXIT_CODE
+
+check "the installer exits successfully when every tool installs" run_installer_with_plugin_install
+check "the installer installs the language servers and formatters itself" \
+  grep -q "Could not install vue-language-server" "$state_directory/nvim-web-install.log"
+check "tool installer output stays out of the terminal when every tool installs" \
+  is_absent_from_output "vue-language-server"
+
+export NEOVIM_STUB_TOOL_EXIT_CODE=1
+check "the installer still succeeds when a tool fails to install" run_installer_with_plugin_install
+check "a failed tool install names the tool" grep -q "vue-language-server" "$installer_output"
+check "a failed tool install says how to retry" grep -q ":Mason" "$installer_output"
+unset NEOVIM_STUB_TOOL_EXIT_CODE
+
+export NEOVIM_STUB_SHOULD_HANG=1 NVIM_WEB_STEP_TIME_LIMIT_SECONDS=1
+check "the installer stops a plugin install that hangs" run_installer_with_plugin_install
+check "a stopped plugin install points at the log file" grep -q "nvim-web-install.log" "$installer_output"
+check "the tools are still installed after a stopped plugin install" \
+  grep -q "Language servers and formatters installed" "$installer_output"
+unset NEOVIM_STUB_SHOULD_HANG NVIM_WEB_STEP_TIME_LIMIT_SECONDS
 
 if [ "$failure_count" -eq 0 ]; then
   printf 'all checks passed\n'
