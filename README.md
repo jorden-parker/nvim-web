@@ -102,6 +102,26 @@ Mason installs every tool. A project's own `node_modules/.bin/oxlint` and
 `node_modules/.bin/oxfmt` are used when they exist, so the editor matches the
 version your project pins.
 
+## Fix and format on save
+
+Saving a file does two things, in this order:
+
+1. Applies every safe fix that the file's language servers offer as a
+   `source.fixAll` action: oxlint, ESLint, Biome and the TypeScript server. Fixes
+   that can change behaviour, such as oxlint's `<leader>cX` fixes, are left for
+   you to apply.
+2. Formats the file. Each file type uses the formatter set up for it (see
+   [Formatting with oxfmt](#formatting-with-oxfmt)). A file type with no
+   formatter, a plain text file for example, is formatted by its language server
+   if it has one. Otherwise trailing whitespace and blank lines at the end are
+   removed.
+
+| Key | Action |
+| --- | --- |
+| `<leader>uf` | Turn fixing and formatting on save off or on |
+| `<leader>uF` | The same, for the current buffer only |
+| `:LazyFormatInfo` | Show what runs on save for the current buffer |
+
 ## Oxc
 
 ### Formatting with oxfmt

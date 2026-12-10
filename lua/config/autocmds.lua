@@ -5,3 +5,5 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.opt_local.iskeyword:append("-")
   end,
 })
+
+LazyVim.format.register(require("fix_all_code_actions"))

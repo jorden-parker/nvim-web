@@ -983,6 +983,37 @@ checks.check("the Chrome debug adapter and dev server configuration exist for fr
   )
 end)
 
+local function copy_fixture(source_path, copy_path)
+  vim.fn.writefile(vim.fn.readfile(source_path), copy_path)
+  return copy_path
+end
+
+checks.check("saving applies the safe oxlint fixes", function()
+  local autofix_target = copy_fixture(oxc_project .. "/src/lint-target.ts", oxc_project .. "/src/autofix-target.ts")
+  local is_passing, failure_reason = pcall(function()
+    editor.open_file(autofix_target)
+    editor.wait_until("oxlint attaches", has_attached_client_source, language_server_timeout_milliseconds, "oxlint")
+    editor.evaluate("vim.cmd.write()")
+    checks.expect_equal(editor.evaluate(buffer_contains_source, "const cartLabel"), true)
+    checks.expect_equal(editor.evaluate(buffer_contains_source, "productCount == 0"), true)
+    checks.expect_equal(vim.fn.readfile(autofix_target)[3], "  const cartLabel = 'Cart'")
+  end)
+  editor.open_file(oxc_project .. "/src/lint-target.ts")
+  editor.evaluate("vim.cmd.bwipeout({ bang = true, args = { ... } })", autofix_target)
+  os.remove(autofix_target)
+  assert(is_passing, failure_reason)
+end)
+
+checks.check("saving a file type with no formatter trims trailing whitespace and blank lines", function()
+  local plain_text_file = vim.fn.tempname() .. ".txt"
+  vim.fn.writefile({ "first line   ", "second line\t", "", "" }, plain_text_file)
+  editor.open_file(plain_text_file)
+  editor.evaluate("vim.cmd.write()")
+  checks.expect_equal(editor.read_buffer_lines(), { "first line", "second line" })
+  editor.evaluate("vim.cmd.bwipeout({ bang = true })")
+  os.remove(plain_text_file)
+end)
+
 checks.check("no errors or warnings were shown during the session", function()
   checks.expect_equal(editor.evaluate(visible_problems_source), {})
 end)
