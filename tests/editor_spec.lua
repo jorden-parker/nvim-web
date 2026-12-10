@@ -989,6 +989,24 @@ checks.check("the Chrome debug adapter and dev server configuration exist for fr
   )
 end)
 
+local function close_and_delete_generated_file(file_path)
+  editor.wait_until(
+    "the language servers answer every pending request",
+    [[
+      for _, client in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
+        if next(client.requests) ~= nil then
+          return false
+        end
+      end
+      return true
+    ]],
+    edit_timeout_milliseconds
+  )
+  editor.open_file(oxc_project .. "/src/lint-target.ts")
+  editor.evaluate("vim.cmd.bwipeout({ bang = true, args = { ... } })", file_path)
+  os.remove(file_path)
+end
+
 local function copy_fixture(source_path, copy_path)
   vim.fn.writefile(vim.fn.readfile(source_path), copy_path)
   return copy_path
@@ -1004,9 +1022,46 @@ checks.check("saving applies the safe oxlint fixes", function()
     checks.expect_equal(editor.evaluate(buffer_contains_source, "productCount == 0"), true)
     checks.expect_equal(vim.fn.readfile(autofix_target)[3], "  const cartLabel = 'Cart'")
   end)
-  editor.open_file(oxc_project .. "/src/lint-target.ts")
-  editor.evaluate("vim.cmd.bwipeout({ bang = true, args = { ... } })", autofix_target)
-  os.remove(autofix_target)
+  close_and_delete_generated_file(autofix_target)
+  assert(is_passing, failure_reason)
+end)
+
+checks.check("saving applies preferred TypeScript quick fixes but keeps unused code", function()
+  local quick_fix_target = oxc_project .. "/src/quick-fix-target.ts"
+  vim.fn.writefile({
+    "export function welcome(visitorName: string) {",
+    "  const unusedValue = 1",
+    "  consol.log(visitorName)",
+    "  if (visitorName == 'Ada') {",
+    "    return describeCart(1)",
+    "  }",
+    "  return describeCart(2)",
+    "}",
+  }, quick_fix_target)
+  local is_passing, failure_reason = pcall(function()
+    editor.open_file(quick_fix_target)
+    editor.wait_until(
+      "vtsls reports the misspelling and the missing import",
+      [[
+        local error_count = 0
+        for _, diagnostic in ipairs(vim.diagnostic.get(0, { severity = vim.diagnostic.severity.ERROR })) do
+          if diagnostic.source == "ts" then
+            error_count = error_count + 1
+          end
+        end
+        return error_count >= 3
+      ]],
+      language_server_timeout_milliseconds
+    )
+    editor.evaluate("vim.cmd.write()")
+    local saved_text = table.concat(vim.fn.readfile(quick_fix_target), "\n")
+    local _, import_count = saved_text:gsub("import { describeCart } from './lint%-target'", "")
+    checks.expect_equal(import_count, 1)
+    checks.expect_equal(saved_text:find("console.log(visitorName)", 1, true) ~= nil, true)
+    checks.expect_equal(saved_text:find("const unusedValue = 1", 1, true) ~= nil, true)
+    checks.expect_equal(saved_text:find("visitorName == 'Ada'", 1, true) ~= nil, true)
+  end)
+  close_and_delete_generated_file(quick_fix_target)
   assert(is_passing, failure_reason)
 end)
 

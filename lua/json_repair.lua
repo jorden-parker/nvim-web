@@ -117,17 +117,14 @@ local function scan_tokens(text)
     else
       local literal_end = find_literal_end(text, position)
       if text:sub(literal_end + 1):match('^"%s*:') then
-        table.insert(
-          tokens,
-          {
-            kind = "string",
-            first = position,
-            last = literal_end + 1,
-            quote = '"',
-            is_closed = true,
-            is_missing_opening_quote = true,
-          }
-        )
+        table.insert(tokens, {
+          kind = "string",
+          first = position,
+          last = literal_end + 1,
+          quote = '"',
+          is_closed = true,
+          is_missing_opening_quote = true,
+        })
         position = literal_end + 2
       else
         table.insert(

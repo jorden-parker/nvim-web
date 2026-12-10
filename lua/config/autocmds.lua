@@ -6,4 +6,4 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
-LazyVim.format.register(require("fix_all_code_actions"))
+LazyVim.format.register(require("fix_on_save"))
