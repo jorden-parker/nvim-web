@@ -116,6 +116,11 @@ Saving a file does two things, in this order:
    if it has one. Otherwise trailing whitespace and blank lines at the end are
    removed.
 
+In JSON and JSONC files, a missing comma between two items is added before
+formatting, so a file that fails to parse because of it is fixed and formatted
+in one save. Other syntax errors still stop the formatter; `:ConformInfo`
+shows where.
+
 | Key | Action |
 | --- | --- |
 | `<leader>uf` | Turn fixing and formatting on save off or on |
