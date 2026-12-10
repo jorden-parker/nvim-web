@@ -577,7 +577,7 @@ checks.check("oxfmt formats CSS, HTML, JSON, YAML and Markdown in an Oxc project
   local expected_formatter_names_by_path = {
     ["src/styles.css"] = { "oxfmt" },
     ["src/page.html"] = { "oxfmt" },
-    ["src/settings.json"] = { "json_missing_commas", "oxfmt" },
+    ["src/settings.json"] = { "json_repair", "oxfmt" },
     ["src/content.yaml"] = { "oxfmt" },
   }
   for relative_path, expected_formatter_names in pairs(expected_formatter_names_by_path) do
@@ -1020,12 +1020,15 @@ checks.check("saving a file type with no formatter trims trailing whitespace and
   os.remove(plain_text_file)
 end)
 
-checks.check("saving a JSONC file with a missing comma adds the comma and formats it", function()
+checks.check("saving a JSONC file with syntax errors repairs and formats it", function()
   local jsonc_file = vim.fn.tempname() .. ".jsonc"
-  vim.fn.writefile({ "{", "  // note", '    "a":1', '"b": [1,2]', "}" }, jsonc_file)
+  vim.fn.writefile({ "{", "  // note", "    mode:'dev'", '"b": [1,2 tru]', '"c": {"d": nul' }, jsonc_file)
   editor.open_file(jsonc_file)
   editor.evaluate("vim.cmd.write()")
-  checks.expect_equal(editor.read_buffer_lines(), { "{", "  // note", '  "a": 1,', '  "b": [1, 2],', "}" })
+  checks.expect_equal(
+    editor.read_buffer_lines(),
+    { "{", "  // note", '  "mode": "dev",', '  "b": [1, 2, true],', '  "c": { "d": null },', "}" }
+  )
   editor.evaluate("vim.cmd.bwipeout({ bang = true })")
   os.remove(jsonc_file)
 end)

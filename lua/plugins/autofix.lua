@@ -1,4 +1,4 @@
-local json_missing_commas = require("json_missing_commas")
+local json_repair = require("json_repair")
 
 return {
   {
@@ -8,10 +8,10 @@ return {
       options.formatters_by_ft["_"] = { "trim_whitespace", "trim_newlines", lsp_format = "prefer" }
 
       options.formatters = options.formatters or {}
-      options.formatters.json_missing_commas = json_missing_commas.conform_formatter
+      options.formatters.json_repair = json_repair.conform_formatter
       for _, filetype in ipairs({ "json", "jsonc" }) do
         local formatters = options.formatters_by_ft[filetype] or {}
-        table.insert(formatters, 1, "json_missing_commas")
+        table.insert(formatters, 1, "json_repair")
         options.formatters_by_ft[filetype] = formatters
       end
     end,

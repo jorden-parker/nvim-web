@@ -116,10 +116,23 @@ Saving a file does two things, in this order:
    if it has one. Otherwise trailing whitespace and blank lines at the end are
    removed.
 
-In JSON and JSONC files, a missing comma between two items is added before
-formatting, so a file that fails to parse because of it is fixed and formatted
-in one save. Other syntax errors still stop the formatter; `:ConformInfo`
-shows where.
+JSON and JSONC files are repaired before they are formatted, so a file that
+does not parse is fixed and formatted in one save:
+
+| Mistake | Repair |
+| --- | --- |
+| Missing comma or colon | Added |
+| Doubled or leading comma | Removed |
+| Missing, extra or mismatched `}` or `]` | Added, removed or closed in order |
+| Unquoted key, single or curly quotes | Changed to double quotes |
+| String or key missing a quote | Quote added |
+| Key with no value | `null` added |
+| `tru`, `TRUE`, `None`, `undefined` and similar | `true`, `false` or `null` |
+| A bare word as a value | Quoted |
+
+Comments and trailing commas are kept. If the file still does not parse after
+these repairs, it is left unchanged and the formatter reports the error;
+`:ConformInfo` shows where.
 
 | Key | Action |
 | --- | --- |

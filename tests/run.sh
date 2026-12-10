@@ -28,7 +28,7 @@ run_suite() {
 cd "$repository_root" || exit 1
 
 run_suite "project tooling detection" nvim -l tests/project_tooling_spec.lua
-run_suite "JSON missing commas" nvim -l tests/json_missing_commas_spec.lua
+run_suite "JSON repair" nvim -l tests/json_repair_spec.lua
 run_suite "Mason tool installer" nvim -l tests/mason_tools_spec.lua
 run_suite "install script" bash tests/install_spec.sh
 run_suite "diff against the base branch" nvim -l tests/base_branch_diff_spec.lua
