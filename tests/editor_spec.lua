@@ -1082,10 +1082,22 @@ checks.check("saving a JSONC file with syntax errors repairs and formats it", fu
   editor.evaluate("vim.cmd.write()")
   checks.expect_equal(
     editor.read_buffer_lines(),
-    { "{", "  // note", '  "mode": "dev",', '  "b": [1, 2, true],', '  "c": { "d": null },', "}" }
+    { "{", "  // note", '  "mode": "dev",', '  "b": [1, 2, true],', '  "c": { "d": null }', "}" }
   )
   editor.evaluate("vim.cmd.bwipeout({ bang = true })")
   os.remove(jsonc_file)
+end)
+
+checks.check("a JSONC file in a project with an oxfmt config keeps the project's trailing commas", function()
+  local jsonc_file = oxc_project .. "/src/trailing-commas.jsonc"
+  vim.fn.writefile({ "{", '  "a": 1,', '  "b": 2', "}" }, jsonc_file)
+  local is_passing, failure_reason = pcall(function()
+    editor.open_file(jsonc_file)
+    editor.evaluate("vim.cmd.write()")
+    checks.expect_equal(editor.read_buffer_lines(), { "{", '  "a": 1,', '  "b": 2,', "}" })
+  end)
+  close_and_delete_generated_file(jsonc_file)
+  assert(is_passing, failure_reason)
 end)
 
 checks.check("no errors or warnings were shown during the session", function()

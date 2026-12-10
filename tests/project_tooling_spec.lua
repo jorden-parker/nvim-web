@@ -58,6 +58,20 @@ checks.check("the nearest config wins over one further up", function()
   checks.expect_equal(project_tooling.choose_formatter_for(project_directory .. "/packages/legacy/src"), "prettier")
 end)
 
+checks.check("a project with no formatter config or dependency has no project formatter", function()
+  local project_directory = create_project({ ["package.json"] = '{ "name": "plain" }', ["src/example.ts"] = "" })
+  checks.expect_equal(project_tooling.has_project_formatter(project_directory .. "/src"), false)
+end)
+
+checks.check("a formatter config file or dependency gives a project formatter", function()
+  local oxfmt_directory = create_project({ [".oxfmtrc.json"] = "{}" })
+  local prettier_directory = create_project({ ["package.json"] = '{ "devDependencies": { "prettier": "3" } }' })
+  local biome_directory = create_project({ ["biome.json"] = "{}", ["src/example.ts"] = "" })
+  checks.expect_equal(project_tooling.has_project_formatter(oxfmt_directory), true)
+  checks.expect_equal(project_tooling.has_project_formatter(prettier_directory), true)
+  checks.expect_equal(project_tooling.has_project_formatter(biome_directory .. "/src"), true)
+end)
+
 checks.check("the oxlint root is the repository-level config in a monorepo", function()
   local project_directory = create_project({
     [".git/HEAD"] = "ref: refs/heads/main",

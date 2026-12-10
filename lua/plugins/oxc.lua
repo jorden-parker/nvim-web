@@ -1,5 +1,7 @@
 local project_tooling = require("project_tooling")
 
+local no_trailing_commas_config_path = vim.fs.joinpath(vim.fn.stdpath("config"), "oxfmt", "no-trailing-commas.json")
+
 local additional_oxfmt_filetypes = {
   "css",
   "scss",
@@ -83,7 +85,16 @@ return {
       local is_prettier_able_to_parse = (options.formatters.prettier or {}).condition
       local is_prettier_project = when_project_formats_with("prettier")
 
-      options.formatters.oxfmt = { condition = when_project_formats_with("oxfmt") }
+      options.formatters.oxfmt = {
+        condition = when_project_formats_with("oxfmt"),
+        prepend_args = function(_, context)
+          local is_trailing_comma_language = context.filename:match("%.jsonc$") or context.filename:match("%.json5$")
+          if is_trailing_comma_language and not project_tooling.has_project_formatter(context.dirname) then
+            return { "--config", no_trailing_commas_config_path }
+          end
+          return {}
+        end,
+      }
       options.formatters["biome-check"] = {
         require_cwd = true,
         condition = when_project_formats_with("biome-check"),

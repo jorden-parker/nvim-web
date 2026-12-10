@@ -109,7 +109,7 @@ local function find_nearest_directory_configured_with(start_directory, config_fi
   return nil
 end
 
-function project_tooling.choose_formatter_for(start_directory)
+local function find_project_formatter(start_directory)
   for directory in walk_directories_upward(start_directory) do
     for _, formatter in ipairs(formatters_by_precedence) do
       if is_configured_in(directory, formatter.config_files, formatter.package_names) then
@@ -117,7 +117,15 @@ function project_tooling.choose_formatter_for(start_directory)
       end
     end
   end
-  return default_formatter
+  return nil
+end
+
+function project_tooling.choose_formatter_for(start_directory)
+  return find_project_formatter(start_directory) or default_formatter
+end
+
+function project_tooling.has_project_formatter(start_directory)
+  return find_project_formatter(start_directory) ~= nil
 end
 
 function project_tooling.find_oxlint_root(file_path)

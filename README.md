@@ -163,6 +163,12 @@ file's folder, then each parent folder, and the nearest match wins:
 
 When one folder matches more than one row, the higher row wins.
 
+In a project with no formatter config or dependency, oxfmt does not add trailing
+commas to `.jsonc` and `.json5` files. A project that uses oxfmt keeps its own
+setting, so the editor matches what `oxfmt --check` expects. To turn trailing
+commas off there too, set `"trailingComma": "none"` in the project's
+`.oxfmtrc.json`.
+
 oxfmt formats JavaScript, TypeScript, JSX, TSX, JSON, JSON5, CSS, SCSS, Less,
 HTML, Vue, Svelte, Astro, Markdown, MDX, YAML, TOML, GraphQL and Handlebars.
 
