@@ -430,6 +430,16 @@ again. In the file explorer's filter, `<Esc>` still goes to normal mode.
 | `<leader>cw` | Replace the word under the cursor everywhere in the file |
 | `<leader>cx` / `<leader>cX` | Apply safe / all oxlint fixes in the file |
 | `<leader>dx` | Clear every breakpoint in every file |
+| `ycc` | Copy the line below and comment out the original. Keeps what you copied. `3ycc` does three lines |
+
+### Smarter built-in keys
+
+| Key | Change |
+| --- | --- |
+| `J` | Joins lines without moving the cursor |
+| `n` / `N` | Put the next match in the middle of the window |
+| `dd` on a blank line | Deletes it without replacing what you copied |
+| `i`, `a`, `A` on an empty line | Start typing at the right indent |
 
 ### Files and search
 

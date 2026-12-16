@@ -552,6 +552,97 @@ checks.check("search highlights clear when the cursor leaves a match and return 
   os.remove(searched_file)
 end)
 
+local buffer_lines_are_source = [[
+  return vim.deep_equal(vim.api.nvim_buf_get_lines(0, 0, -1, false), ...)
+]]
+
+local function in_scratch_python_file(lines, run)
+  local scratch_file = vim.fn.tempname() .. ".py"
+  vim.fn.writefile(lines, scratch_file)
+  editor.open_file(scratch_file)
+  local is_passing, failure_reason = pcall(run)
+  editor.type_keys("<Esc>")
+  editor.evaluate("vim.cmd.bwipeout({ bang = true })")
+  os.remove(scratch_file)
+  assert(is_passing, failure_reason)
+end
+
+local function wait_for_buffer_lines(description, expected_lines)
+  editor.wait_until(description, buffer_lines_are_source, edit_timeout_milliseconds, expected_lines)
+end
+
+checks.check("J joins lines and leaves the cursor where it was", function()
+  in_scratch_python_file({ "greeting = (", "    \"hello\")" }, function()
+    editor.evaluate("vim.api.nvim_win_set_cursor(0, { 1, 6 })")
+    editor.type_keys("J")
+    wait_for_buffer_lines("the lines are joined", { "greeting = ( \"hello\")" })
+    checks.expect_equal(editor.evaluate("return vim.api.nvim_win_get_cursor(0)"), { 1, 6 })
+  end)
+end)
+
+checks.check("dd on a blank line keeps what was copied", function()
+  in_scratch_python_file({ "copied = 1", "", "kept = 2" }, function()
+    editor.type_keys("ggyyjdd")
+    wait_for_buffer_lines("the blank line is deleted", { "copied = 1", "kept = 2" })
+    checks.expect_equal(editor.evaluate([[return vim.fn.getreg('"')]]), "copied = 1\n")
+  end)
+end)
+
+checks.check("dd on a line with text still copies it", function()
+  in_scratch_python_file({ "removed = 1", "kept = 2" }, function()
+    editor.type_keys("ggdd")
+    wait_for_buffer_lines("the line is deleted", { "kept = 2" })
+    checks.expect_equal(editor.evaluate([[return vim.fn.getreg('"')]]), "removed = 1\n")
+  end)
+end)
+
+checks.check("i on an empty line starts typing at the right indent", function()
+  in_scratch_python_file({ "def greet():", "", "    pass" }, function()
+    editor.type_keys("2Gihello<Esc>")
+    wait_for_buffer_lines("the text is indented", { "def greet():", "    hello", "    pass" })
+  end)
+end)
+
+checks.check("ycc copies the line below and comments out the original", function()
+  in_scratch_python_file({ "value = 1" }, function()
+    editor.type_keys("ycc")
+    wait_for_buffer_lines("the line is copied and commented", { "# value = 1", "value = 1" })
+  end)
+end)
+
+checks.check("2ycc copies two lines and keeps what was copied before", function()
+  in_scratch_python_file({ "first = 1", "second = 2", "kept = 3" }, function()
+    local copied_before = editor.evaluate([[return vim.fn.getreg('"')]])
+    editor.type_keys("gg2ycc")
+    wait_for_buffer_lines(
+      "both lines are copied and commented",
+      { "# first = 1", "# second = 2", "first = 1", "second = 2", "kept = 3" }
+    )
+    checks.expect_equal(editor.evaluate([[return vim.fn.getreg('"')]]), copied_before)
+  end)
+end)
+
+checks.check("n puts the next search match in the middle of the window", function()
+  local lines = {}
+  for line_number = 1, 300 do
+    lines[line_number] = "filler" .. line_number .. " = 1"
+  end
+  in_scratch_python_file(lines, function()
+    local target_line = editor.evaluate([[
+      local line_just_below_the_window = vim.fn.winheight(0) + 3
+      vim.api.nvim_buf_set_lines(0, line_just_below_the_window - 1, line_just_below_the_window, false, { "target = 1" })
+      return line_just_below_the_window
+    ]])
+    editor.type_keys("/target<CR>ggn")
+    editor.wait_until(
+      "the match is in the middle of the window",
+      [[return vim.fn.line(".") == ... and math.abs(vim.fn.winline() - vim.fn.winheight(0) / 2) <= 1]],
+      edit_timeout_milliseconds,
+      target_line
+    )
+  end)
+end)
+
 checks.check("one <Esc> closes a file picker while typing in it", function()
   editor.type_keys("<Space><Space>")
   editor.wait_until(
