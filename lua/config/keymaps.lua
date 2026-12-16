@@ -27,6 +27,8 @@ local replace_word_under_cursor = [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left>
 
 set_keymap("i", "jj", "<Esc>", { desc = "Exit Insert Mode" })
 set_keymap("i", "jk", "<Esc>", { desc = "Exit Insert Mode" })
+set_keymap("i", "kk", "<Cmd>write<CR><Esc>", { desc = "Save File and Exit Insert Mode" })
+set_keymap("n", "<leader>k", "<Cmd>write<CR>", { desc = "Save File" })
 set_keymap("n", "<leader>fy", copy_relative_file_path, { desc = "Copy Relative File Path" })
 set_keymap("n", "<leader>fY", copy_absolute_file_path, { desc = "Copy Absolute File Path" })
 set_keymap("n", "<leader>fj", open_nearest_package_manifest, { desc = "Open Nearest package.json" })

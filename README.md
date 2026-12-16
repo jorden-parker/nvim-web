@@ -409,6 +409,8 @@ searches all keys.
 
 | Key | Action |
 | --- | --- |
+| `kk` (insert mode) | Save and leave insert mode |
+| `<leader>k` | Save |
 | `<C-s>` | Save, in any mode. While typing it also returns to normal mode |
 | `jj` or `jk` (insert mode) | Leave insert mode |
 | `<C-o>` then one command (insert mode) | Run one normal-mode command and keep typing, such as `<C-o>u` to undo |
@@ -417,9 +419,6 @@ searches all keys.
 
 Search highlights clear when the cursor leaves a match, and `n` shows them
 again. In the file explorer's filter, `<Esc>` still goes to normal mode.
-
-For ⌘S in Ghostty, add `keybind = cmd+s=text:\x13` to Ghostty's config. It
-sends `<C-s>`.
 
 ### Added by this config
 

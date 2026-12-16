@@ -118,13 +118,14 @@ local claude_code_normal_mode_keys = {
 local claude_code_visual_mode_keys = { "<leader>as" }
 
 local everyday_normal_mode_keys = {
+  "<leader>k",
   "<leader>fy",
   "<leader>fY",
   "<leader>fj",
   "<leader>cw",
 }
 
-local everyday_insert_mode_keys = { "jj", "jk" }
+local everyday_insert_mode_keys = { "jj", "jk", "kk" }
 
 local web_project_keys = {
   "<leader>cT",
@@ -503,18 +504,33 @@ checks.check("<leader>fj opens the nearest package.json", function()
   )
 end)
 
-checks.check("<C-s> saves while typing and returns to normal mode", function()
+local function expect_keys_to_save_typed_text(save_keys)
   local typed_file = vim.fn.tempname() .. ".txt"
   editor.open_file(typed_file)
-  editor.type_keys("isaved without escape<C-s>")
-  editor.wait_until(
+  editor.type_keys("isaved without escape" .. save_keys)
+  local is_saved, failure_reason = pcall(
+    editor.wait_until,
     "the file is written and insert mode is left",
     [[return vim.fn.mode() == "n" and vim.fn.filereadable(...) == 1 and vim.fn.readfile(...)[1] == "saved without escape"]],
     edit_timeout_milliseconds,
     typed_file
   )
+  editor.type_keys("<Esc>")
   editor.evaluate("vim.cmd.bwipeout({ bang = true })")
   os.remove(typed_file)
+  assert(is_saved, failure_reason)
+end
+
+checks.check("<C-s> saves while typing and returns to normal mode", function()
+  expect_keys_to_save_typed_text("<C-s>")
+end)
+
+checks.check("kk saves while typing and returns to normal mode", function()
+  expect_keys_to_save_typed_text("kk")
+end)
+
+checks.check("<leader>k saves in normal mode", function()
+  expect_keys_to_save_typed_text("<Esc><Space>k")
 end)
 
 checks.check("search highlights clear when the cursor leaves a match and return on n", function()
