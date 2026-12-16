@@ -405,11 +405,26 @@ accept or deny. It is LazyVim's `ai.claudecode` extra, with LazyVim's keys.
 Press `<Space>` and wait: a menu shows every key that can follow. `<leader>sk`
 searches all keys.
 
+### Without Esc
+
+| Key | Action |
+| --- | --- |
+| `<C-s>` | Save, in any mode. While typing it also returns to normal mode |
+| `jj` or `jk` (insert mode) | Leave insert mode |
+| `<C-o>` then one command (insert mode) | Run one normal-mode command and keep typing, such as `<C-o>u` to undo |
+| `<C-c>` | Close a finder, or cancel a `:` command or a `/` search |
+| `<Esc>` in a finder | Closes it at the first press. `jk` gives the finder's normal mode |
+
+Search highlights clear when the cursor leaves a match, and `n` shows them
+again. In the file explorer's filter, `<Esc>` still goes to normal mode.
+
+For ⌘S in Ghostty, add `keybind = cmd+s=text:\x13` to Ghostty's config. It
+sends `<C-s>`.
+
 ### Added by this config
 
 | Key | Action |
 | --- | --- |
-| `jj` or `jk` (insert mode) | Leave insert mode |
 | `<leader>fy` | Copy the file path, relative to the project |
 | `<leader>fY` | Copy the absolute file path |
 | `<leader>fj` | Open the nearest `package.json` |
@@ -459,7 +474,6 @@ searches all keys.
 | `<C-h>` `<C-j>` `<C-k>` `<C-l>` | Move between windows |
 | `<leader>-`, `<leader>\|` | Split below, split right |
 | `<C-/>` | Toggle terminal |
-| `<C-s>` | Save |
 
 ### Yank history, tests and editing
 

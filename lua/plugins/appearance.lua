@@ -12,12 +12,14 @@ return {
     "folke/snacks.nvim",
     opts = {
       picker = {
+        win = { input = { keys = { ["<Esc>"] = { "cancel", mode = { "n", "i" } } } } },
         sources = {
           explorer = {
             hidden = true,
             ignored = true,
             exclude = { ".git", ".DS_Store" },
             layout = { layout = { width = 34 } },
+            win = { input = { keys = { ["<Esc>"] = "cancel" } } },
           },
         },
       },

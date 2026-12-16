@@ -11,6 +11,7 @@ local startup_timeout_milliseconds = 10 * 60 * 1000
 local tool_install_timeout_milliseconds = 15 * 60 * 1000
 local language_server_timeout_milliseconds = 90 * 1000
 local edit_timeout_milliseconds = 30 * 1000
+local picker_close_settle_milliseconds = 500
 
 local expected_mason_packages = {
   "oxlint",
@@ -256,6 +257,16 @@ local has_key_mapping_source = [[
   return vim.fn.maparg(expanded_key, mode) ~= ""
 ]]
 
+local search_highlight_is_source = [[
+  return vim.fn.mode() == "n" and (vim.v.hlsearch == 1) == ...
+]]
+
+local close_pickers_source = [[
+  for _, picker in ipairs(Snacks.picker.get()) do
+    picker:close()
+  end
+]]
+
 local visible_problems_source = [[
   local message_from_test_terminal_without_emulator = "E1568"
   local notification_from_hiding_diff_highlights = "Disabled **Diff Highlights**"
@@ -490,6 +501,74 @@ checks.check("<leader>fj opens the nearest package.json", function()
     edit_timeout_milliseconds,
     oxc_project .. "/package.json"
   )
+end)
+
+checks.check("<C-s> saves while typing and returns to normal mode", function()
+  local typed_file = vim.fn.tempname() .. ".txt"
+  editor.open_file(typed_file)
+  editor.type_keys("isaved without escape<C-s>")
+  editor.wait_until(
+    "the file is written and insert mode is left",
+    [[return vim.fn.mode() == "n" and vim.fn.filereadable(...) == 1 and vim.fn.readfile(...)[1] == "saved without escape"]],
+    edit_timeout_milliseconds,
+    typed_file
+  )
+  editor.evaluate("vim.cmd.bwipeout({ bang = true })")
+  os.remove(typed_file)
+end)
+
+checks.check("search highlights clear when the cursor leaves a match and return on n", function()
+  local searched_file = vim.fn.tempname() .. ".txt"
+  vim.fn.writefile({ "alpha", "beta", "gamma", "beta" }, searched_file)
+  editor.open_file(searched_file)
+  editor.type_keys("/beta<CR>")
+  editor.wait_until("the match is highlighted", search_highlight_is_source, edit_timeout_milliseconds, true)
+  editor.type_keys("gg")
+  editor.wait_until("the highlight clears off the match", search_highlight_is_source, edit_timeout_milliseconds, false)
+  editor.type_keys("n")
+  editor.wait_until(
+    "the highlight returns on the next match",
+    search_highlight_is_source,
+    edit_timeout_milliseconds,
+    true
+  )
+  editor.evaluate("vim.cmd.bwipeout({ bang = true })")
+  os.remove(searched_file)
+end)
+
+checks.check("one <Esc> closes a file picker while typing in it", function()
+  editor.type_keys("<Space><Space>")
+  editor.wait_until(
+    "the file picker takes input",
+    [[return #Snacks.picker.get({ source = "files" }) == 1 and vim.fn.mode() == "i"]],
+    edit_timeout_milliseconds
+  )
+  editor.type_keys("<Esc>")
+  local is_closed, failure_reason =
+    pcall(editor.wait_until, "the file picker closes", [[return #Snacks.picker.get() == 0]], edit_timeout_milliseconds)
+  editor.evaluate(close_pickers_source)
+  assert(is_closed, failure_reason)
+end)
+
+checks.check("<Esc> in the file explorer's filter keeps the explorer open", function()
+  editor.type_keys("<Space>e")
+  editor.wait_until(
+    "the explorer is focused",
+    [[return vim.bo.filetype == "snacks_picker_list"]],
+    edit_timeout_milliseconds
+  )
+  editor.type_keys("/")
+  editor.wait_until(
+    "the explorer filter takes input",
+    [[return vim.bo.filetype == "snacks_picker_input" and vim.fn.mode() == "i"]],
+    edit_timeout_milliseconds
+  )
+  editor.type_keys("<Esc>")
+  editor.wait_until("insert mode is left", [[return vim.fn.mode() == "n"]], edit_timeout_milliseconds)
+  vim.uv.sleep(picker_close_settle_milliseconds)
+  local open_explorer_count = editor.evaluate([[return #Snacks.picker.get({ source = "explorer" })]])
+  editor.evaluate(close_pickers_source)
+  checks.expect_equal(open_explorer_count, 1)
 end)
 
 checks.check("the review plugins load without errors", function()
